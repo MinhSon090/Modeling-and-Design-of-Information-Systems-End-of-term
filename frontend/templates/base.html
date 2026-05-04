@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud SIS</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    {% set is_auth_page = request.path in ['/', '/login', '/verify-mfa'] %}
+    {% if not is_auth_page %}
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-cloud" style="color: var(--primary);"></i>
+                <span>Cloud SIS</span>
+            </div>
+            <nav class="sidebar-nav">
+                {% if session.get('user_role') == 'student' %}
+                <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                <a href="/enrollment" class="nav-item {% if request.path == '/enrollment' %}active{% endif %}">
+                    <i class="fa-solid fa-book-open"></i> Course Enrollment
+                </a>
+                <a href="/tuition" class="nav-item {% if request.path == '/tuition' %}active{% endif %}">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Tuition
+                </a>
+                <a href="/profile" class="nav-item {% if request.path == '/profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+                {% elif session.get('user_role') == 'teacher' %}
+                <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                <a href="/academic" class="nav-item {% if request.path == '/academic' %}active{% endif %}">
+                    <i class="fa-solid fa-graduation-cap"></i> Academic Processing
+                </a>
+                <a href="/profile" class="nav-item {% if request.path == '/profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+                {% elif session.get('user_role') == 'admin' %}
+                <a href="/admin" class="nav-item {% if request.path == '/admin' %}active{% endif %}">
+                    <i class="fa-solid fa-shield-halved"></i> Admin Home
+                </a>
+                <a href="/admin/users" class="nav-item {% if request.path == '/admin/users' %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i> Manage Users
+                </a>
+                <a href="/admin/students" class="nav-item {% if request.path == '/admin/students' %}active{% endif %}">
+                    <i class="fa-solid fa-user-graduate"></i> Students
+                </a>
+                <a href="/admin/teachers" class="nav-item {% if request.path == '/admin/teachers' %}active{% endif %}">
+                    <i class="fa-solid fa-chalkboard-user"></i> Teachers
+                </a>
+                <a href="/admin/courses" class="nav-item {% if request.path == '/admin/courses' %}active{% endif %}">
+                    <i class="fa-solid fa-book-open"></i> Courses
+                </a>
+                <a href="/admin/payments" class="nav-item {% if request.path == '/admin/payments' %}active{% endif %}">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Payments
+                </a>
+                <a href="/profile" class="nav-item {% if request.path == '/profile' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+                {% else %}
+                <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <button class="mobile-toggle" id="mobileToggle" onclick="document.getElementById('sidebar').classList.toggle('active')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div style="flex: 1;"></div>
+                <div class="header-user">
+                    <div class="user-profile">
+                        <div class="avatar">{{ session.get('user_name', 'G')[0] | upper }}</div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-size: 0.875rem; color: var(--text-main);">{{ session.get('user_name', 'Guest') }}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: capitalize;">{{ session.get('user_role', '') }}</span>
+                        </div>
+                    </div>
+                    <a href="/logout" class="logout-btn" title="Logout">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+    {% else %}
+    <main>
+    {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    {% if not is_auth_page %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+    </main>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

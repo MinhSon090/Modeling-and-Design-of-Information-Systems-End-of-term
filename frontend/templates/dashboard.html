@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    {% if user_role == 'student' %}
+    
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>Dashboard</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Welcome back, <strong>{{ student.full_name }}</strong> ({{ student.student_id }}) | Major: {{ student.major }}</p>
+        </div>
+        <a href="/enrollment" class="btn btn-primary">
+            <i class="fa-solid fa-book-open"></i> Course Enrollment
+        </a>
+    </div>
+
+    <!-- "Stats at a Glance" row with 4 cards -->
+    <div class="stats-grid">
+        <div class="stat-card border-l-primary" style="border-left: 4px solid var(--primary);">
+            <h3>Current GPA</h3>
+            <div class="value">{{ student.gpa }}</div>
+        </div>
+        <div class="stat-card border-l-success" style="border-left: 4px solid var(--success);">
+            <h3>Earned Credits</h3>
+            <div class="value">{{ student.credits }}</div>
+        </div>
+        <div class="stat-card border-l-warning" style="border-left: 4px solid var(--warning);">
+            <h3>Attendance Rate</h3>
+            <div class="value">95%</div> <!-- Placeholder for 4th card requirement -->
+        </div>
+        <div class="stat-card border-l-info" style="border-left: 4px solid #0ea5e9;">
+            <h3>Academic Standing</h3>
+            <div class="value" style="color: var(--success); font-size: 1.5rem; display: flex; align-items: center; height: 100%;">{{ student.standing }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between mb-4">
+            <h3 style="font-size: 1.1rem;"><i class="fa-regular fa-calendar-check" style="margin-right: 8px; color: var(--primary);"></i>Today's Schedule</h3>
+            <button class="btn btn-secondary" style="background: var(--bg-base); color: var(--text-main); border: 1px solid var(--border); padding: 6px 12px; font-size: 0.75rem;">
+                View Calendar
+            </button>
+        </div>
+        <div class="table-container">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Course Name</th>
+                        <th>Room</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for class in schedule %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ class.time }}</td>
+                        <td>{{ class.course_name }}</td>
+                        <td><span style="font-family: monospace; background: var(--bg-base); padding: 2px 6px; border-radius: 4px;">{{ class.room }}</span></td>
+                        <td><span class="badge badge-success">{{ class.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted);">No classes scheduled for today.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% elif user_role == 'teacher' %}
+    
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>Dashboard</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Instructing Interface | <strong>{{ teacher_info.name }}</strong></p>
+        </div>
+        <a href="/academic" class="btn btn-primary">
+            <i class="fa-solid fa-graduation-cap"></i> Academic Processing
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card" style="border-left: 4px solid var(--primary);">
+            <h3>Courses Teaching</h3>
+            <div class="value">{{ teacher_info.courses_count }}</div>
+        </div>
+        <div class="stat-card" style="border-left: 4px solid var(--success);">
+            <h3>Total Students</h3>
+            <div class="value">{{ teacher_info.students_count }}</div>
+        </div>
+    </div>
+
+    {% if teacher_info.course_id %}
+    <div class="card">
+        <h3 class="mb-4" style="font-size: 1.1rem;"><i class="fa-solid fa-chalkboard-user" style="margin-right: 8px; color: var(--primary);"></i>Current Course: {{ teacher_info.course_name }}</h3>
+        <div class="table-container">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if teacher_info.students %}
+                        {% for student in teacher_info.students %}
+                        <tr>
+                            <td style="font-family: monospace; font-weight: 500;">{{ student.student_id }}</td>
+                            <td style="font-weight: 500;">{{ student.student_name }}</td>
+                            <td><span class="badge {% if student.status == 'completed' %}badge-success{% else %}badge-primary{% endif %}">{{ student.status }}</span></td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-weight: 600;">{{ student.score }}</span>
+                                    {% if student.score >= 8.5 %}
+                                        <i class="fa-solid fa-star" style="color: var(--warning); font-size: 0.75rem;"></i>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 32px;">No students enrolled in this course yet.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="background-color: var(--warning-bg); border-left: 4px solid var(--warning);">
+        <strong>No Course Assigned</strong>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 4px;">You are not assigned to teach any course in the current semester.</p>
+    </div>
+    {% endif %}
+
+    <div class="stats-grid mt-4">
+        <div class="stat-card" style="align-items: center; justify-content: center; text-align: center;">
+            <div style="background: var(--primary-light); color: var(--primary); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 1.25rem;">
+                <i class="fa-solid fa-marker"></i>
+            </div>
+            <strong style="color: var(--text-main);">Grade Entry</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Quickly grade students</span>
+        </div>
+        <div class="stat-card" style="align-items: center; justify-content: center; text-align: center;">
+            <div style="background: var(--success-bg); color: var(--success); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 1.25rem;">
+                <i class="fa-solid fa-clipboard-user"></i>
+            </div>
+            <strong style="color: var(--text-main);">Class Roster</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">View complete lists</span>
+        </div>
+        <div class="stat-card" style="align-items: center; justify-content: center; text-align: center;">
+            <div style="background: var(--warning-bg); color: var(--warning); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 1.25rem;">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <strong style="color: var(--text-main);">Reports</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Monitor progress</span>
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}

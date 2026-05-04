@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>Tuition & Financial Services</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Manage your payments, invoices, and financial status</p>
+        </div>
+        <button class="btn btn-primary">
+            <i class="fa-solid fa-credit-card"></i> Make a Payment
+        </button>
+    </div>
+
+    <!-- Financial Summary Card with Progress Bar -->
+    {% set total_paid = payments | selectattr('status', 'equalto', 'paid') | sum(attribute='amount') %}
+    {% set total_overdue = payments | selectattr('status', 'equalto', 'overdue') | sum(attribute='amount') %}
+    {% set total_pending = payments | selectattr('status', 'equalto', 'pending') | sum(attribute='amount') %}
+    {% set total_outstanding = total_overdue + total_pending %}
+    {% set total_amount = total_paid + total_outstanding %}
+    {% set paid_percentage = (total_paid / total_amount * 100) if total_amount > 0 else 0 %}
+
+    <div class="card mb-6">
+        <h3 class="mb-4" style="font-size: 1.1rem;"><i class="fa-solid fa-chart-pie" style="margin-right: 8px; color: var(--primary);"></i>Financial Summary</h3>
+        
+        <div style="display: flex; gap: 32px; margin-bottom: 24px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 4px;">Outstanding Balance</div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">{{ total_outstanding|format_vnd }} ₫</div>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 4px;">Total Paid</div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ total_paid|format_vnd }} ₫</div>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 4px;">Total Invoiced</div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--text-main);">{{ total_amount|format_vnd }} ₫</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 500;">
+            <span style="color: var(--success);">Paid ({{ '%0.1f'|format(paid_percentage) }}%)</span>
+            <span style="color: var(--danger);">Outstanding ({{ '%0.1f'|format(100 - paid_percentage) }}%)</span>
+        </div>
+        <div style="width: 100%; height: 12px; background-color: var(--danger-bg); border-radius: 999px; overflow: hidden; display: flex;">
+            <div style="height: 100%; background-color: var(--success); width: {{ paid_percentage }}%; transition: width 1s ease-in-out;"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between mb-4">
+            <h3 style="font-size: 1.1rem;"><i class="fa-solid fa-list" style="margin-right: 8px; color: var(--primary);"></i>Transaction History</h3>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main); padding: 6px 12px; font-size: 0.75rem;"><i class="fa-solid fa-filter"></i> Filter</button>
+                <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main); padding: 6px 12px; font-size: 0.75rem;"><i class="fa-solid fa-download"></i> Export</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Semester</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                        <th>Date Paid</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if payments %}
+                        {% for payment in payments %}
+                        <tr>
+                            <td style="font-family: monospace; font-weight: 500; color: var(--text-muted);">INV-{{ "%06d"|format(payment.payment_id) }}</td>
+                            <td>{{ payment.semester_name }}</td>
+                            <td style="font-weight: 600;">{{ payment.amount|format_vnd }} ₫</td>
+                            <td>
+                                {% if payment.status == 'paid' %}
+                                    <span class="badge badge-success">Paid</span>
+                                {% elif payment.status == 'pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Overdue</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if payment.payment_method %}
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-money-bill-transfer" style="color: var(--text-muted);"></i>
+                                        {{ payment.payment_method }}
+                                    </div>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ payment.payment_date or '-' }}</td>
+                            <td>
+                                {% if payment.status == 'paid' %}
+                                <button class="btn" style="background: none; border: none; color: var(--primary); padding: 4px; cursor: pointer;" title="Download Receipt">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                                {% else %}
+                                <button class="btn" style="background: none; border: none; color: var(--danger); padding: 4px; cursor: pointer; font-size: 0.875rem;" title="Pay Now">
+                                    Pay Now
+                                </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">No payment records found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

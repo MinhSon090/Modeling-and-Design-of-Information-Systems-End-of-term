@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>User Profile</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Manage your account and profile information</p>
+        </div>
+        <button class="btn btn-primary" onclick="enableEdit()">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 24px;">
+        <!-- Left: Profile Card -->
+        <div class="card" style="text-align: center; height: fit-content;">
+            <div class="avatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 16px;">{{ profile.get('user_name', 'U')[0] | upper }}</div>
+            <h3 style="margin: 0 0 4px; font-size: 1.1rem;">{{ profile.get('user_name', 'User') }}</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin: 0 0 16px; text-transform: capitalize;">{{ user_role }}</p>
+            
+            <div style="padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 16px 0;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">Account Status</div>
+                <span class="badge badge-success">Active</span>
+            </div>
+
+            <div style="margin-top: 16px; font-size: 0.75rem; color: var(--text-muted);">
+                <div style="margin-bottom: 8px;">Member since: {{ profile.get('created_date', 'N/A') }}</div>
+            </div>
+        </div>
+
+        <!-- Right: Profile Details -->
+        <div>
+            <!-- Personal Information -->
+            <div class="card mb-6">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-user-circle" style="color: var(--primary);"></i> Personal Information
+                    </h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); background: var(--bg-base); padding: 4px 8px; border-radius: 4px;">Read-only</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div>
+                        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Full Name</label>
+                        <input type="text" class="form-control" value="{{ profile.get('user_name', '') }}" disabled>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">User ID</label>
+                        <input type="text" class="form-control" value="{{ profile.get('user_id', '') }}" disabled>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Role</label>
+                        <input type="text" class="form-control" value="{{ user_role | capitalize }}" disabled>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Status</label>
+                        <input type="text" class="form-control" value="Active" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card mb-6">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem;">
+                        <i class="fa-solid fa-envelope" style="color: var(--primary);"></i> Contact Information
+                    </h3>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div>
+                        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Email Address</label>
+                        <input type="email" class="form-control" value="{{ profile.get('email', '') }}" disabled>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Phone Number</label>
+                        <input type="tel" class="form-control" value="{{ profile.get('phone', '') }}" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="card mb-6">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem;">
+                        <i class="fa-solid fa-shield" style="color: var(--success);"></i> Account Security
+                    </h3>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-key" style="color: var(--primary); margin-right: 8px; width: 20px; text-align: center;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">Change Password</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Update your password regularly</div>
+                        </div>
+                    </button>
+
+                    <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-phone" style="color: var(--success); margin-right: 8px; width: 20px; text-align: center;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">Two-Factor Authentication</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Enable 2FA for enhanced security</div>
+                        </div>
+                    </button>
+
+                    <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: var(--warning); margin-right: 8px; width: 20px; text-align: center;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">Login Activity</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">View recent login attempts</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preferences -->
+            <div class="card mb-6">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem;">
+                        <i class="fa-solid fa-sliders" style="color: var(--primary);"></i> Preferences
+                    </h3>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--bg-base); border-radius: 8px;">
+                        <div>
+                            <div style="font-weight: 500; font-size: 0.875rem;">Email Notifications</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Receive updates via email</div>
+                        </div>
+                        <label style="position: relative; width: 50px; height: 24px; background: var(--success); border-radius: 999px; cursor: pointer;">
+                            <input type="checkbox" checked style="display: none;">
+                            <span style="position: absolute; top: 2px; right: 4px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.3s;"></span>
+                        </label>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--bg-base); border-radius: 8px;">
+                        <div>
+                            <div style="font-weight: 500; font-size: 0.875rem;">SMS Notifications</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Receive alerts via SMS</div>
+                        </div>
+                        <label style="position: relative; width: 50px; height: 24px; background: var(--text-muted); border-radius: 999px; cursor: pointer;">
+                            <input type="checkbox" style="display: none;">
+                            <span style="position: absolute; top: 2px; left: 4px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.3s;"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="card" style="border-left: 3px solid var(--danger);">
+                <h3 style="font-size: 1.1rem; color: var(--danger); margin-bottom: 16px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Danger Zone
+                </h3>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn" style="background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-arrow-right-from-bracket" style="margin-right: 8px; width: 20px; text-align: center;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">Log Out All Sessions</div>
+                            <div style="font-size: 0.75rem; color: var(--danger);">End all active sessions</div>
+                        </div>
+                    </button>
+
+                    <button class="btn" style="background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-trash" style="margin-right: 8px; width: 20px; text-align: center;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 500; font-size: 0.875rem;">Delete Account</div>
+                            <div style="font-size: 0.75rem; color: var(--danger);">Permanently delete your account</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function enableEdit() {
+    alert('Edit profile functionality coming soon!');
+}
+</script>
+{% endblock %}

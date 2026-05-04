@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+            <div style="background: var(--primary); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">
+                <i class="fa-solid fa-cloud"></i>
+            </div>
+        </div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your Cloud SIS account to continue</p>
+        
+        <!-- {% if db_error %}
+        <div style="background-color: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); padding: 12px; border-radius: var(--radius); margin-bottom: 20px; font-size: 0.875rem; text-align: left;">
+            <strong>⚠️ Database Connection Error</strong>
+            <p style="margin: 8px 0;">{{ db_status }}</p>
+            <p style="margin: 8px 0;"><strong>Setup required:</strong> Run <code>database/scripts/modelin.sql</code></p>
+            <a href="/login" style="color: var(--danger); font-weight: 600;">🔄 Try Again</a>
+        </div>
+        {% endif %} -->
+        
+        <form id="loginForm" action="/verify-mfa" method="GET" {% if db_error %}style="opacity: 0.5; pointer-events: none;"{% endif %}>
+            <div class="form-group">
+                <label for="email">Username or Email</label>
+                <input type="text" class="form-control" name="email" id="email" required placeholder="Enter your identifier">
+            </div>
+            <div class="form-group" style="position: relative;">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" name="password" id="password" required placeholder="Enter your password">
+                <i class="fa-regular fa-eye toggle-pass" id="eyeIcon" style="position: absolute; right: 16px; top: 40px; cursor: pointer; color: var(--text-muted);"></i>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 0.875rem;">
+                <label style="display: flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer;">
+                    <input type="checkbox" style="accent-color: var(--primary);"> Remember me
+                </label>
+                <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 500;">Forgot password?</a>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block mb-4" {% if db_error %}disabled{% endif %}>Sign In to Account</button>
+            
+            <div style="position: relative; text-align: center; margin: 24px 0;">
+                <span style="background: white; padding: 0 10px; color: var(--text-muted); font-size: 0.875rem; position: relative; z-index: 1;">Or continue with</span>
+                <div style="position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: var(--border); z-index: 0;"></div>
+            </div>
+            
+            <button type="button" class="btn btn-block" style="background: white; border: 1px solid var(--border); color: var(--text-main);" {% if db_error %}disabled{% endif %}>
+                <i class="fa-solid fa-globe" style="color: #ea4335;"></i> Single Sign-On (SSO)
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        
+        if(eyeIcon && passwordInput) {
+            eyeIcon.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+    });
+</script>
+{% endblock %}

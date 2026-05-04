@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>Course Enrollment</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Manage your course selection for <strong>{{ current_semester }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <div style="position: relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 12px; color: var(--text-muted); font-size: 0.875rem;"></i>
+                <input type="text" class="form-control" style="padding-left: 36px; border-radius: 999px; width: 300px;" placeholder="Search courses by ID or name...">
+            </div>
+            <button class="btn" style="background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);"><i class="fa-solid fa-filter"></i> Filters</button>
+        </div>
+    </div>
+
+    <div class="card p-0" style="padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); background-color: var(--bg-base); display: flex; align-items: center; justify-content: space-between;">
+            <h3 style="font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-layer-group" style="color: var(--primary);"></i> Available Courses
+            </h3>
+            <span class="badge badge-primary">{{ available_courses | length }} Courses Found</span>
+        </div>
+        
+        <div class="table-container">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Course Title</th>
+                        <th>Credits</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if available_courses %}
+                        {% for course in available_courses %}
+                        <tr>
+                            <td style="font-family: monospace; font-weight: 500; color: var(--text-muted);">{{ course.course_id }}</td>
+                            <td style="font-weight: 600;">{{ course.course_name }}</td>
+                            <td>
+                                <span style="background: var(--bg-base); padding: 4px 8px; border-radius: 6px; font-size: 0.875rem; border: 1px solid var(--border);">
+                                    <i class="fa-solid" style="color: var(--warning); font-size: 0.75rem; margin-right: 4px;"></i>{{ course.credits }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    {% set cap_percentage = (course.enrolled_count / course.max_capacity * 100) if course.max_capacity > 0 else 0 %}
+                                    <div style="flex: 1; height: 6px; background: var(--bg-base); border-radius: 999px; overflow: hidden;">
+                                        <div style="height: 100%; background: {% if cap_percentage < 80 %}var(--success){% elif cap_percentage < 100 %}var(--warning){% else %}var(--danger){% endif %}; width: {{ cap_percentage }}%;"></div>
+                                    </div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); width: 45px; text-align: right;">
+                                        {{ course.enrolled_count }}/{{ course.max_capacity }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if course.status == 'open' %}
+                                    <span class="badge badge-success"><i class="fa-solid fa-door-open" style="margin-right: 4px;"></i> Open</span>
+                                {% else %}
+                                    <span class="badge badge-danger"><i class="fa-solid fa-ban" style="margin-right: 4px;"></i> Full</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                {% if course.status == 'open' %}
+                                    <button class="btn btn-primary" style="padding: 6px 16px;" onclick="processEnrollment(this, '{{ course.course_id }}', 'open')">
+                                        <i class="fa-solid fa-plus"></i> Enroll
+                                    </button>
+                                {% else %}
+                                    <button class="btn" style="background: var(--warning-bg); color: var(--warning); border: 1px solid #fcd34d; padding: 6px 16px;" onclick="processEnrollment(this, '{{ course.course_id }}', 'full')">
+                                        <i class="fa-solid fa-clock-rotate-left"></i> Waitlist
+                                    </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <div style="font-size: 2rem; color: var(--border); margin-bottom: 12px;"><i class="fa-solid fa-folder-open"></i></div>
+                                No courses available for enrollment at this time.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>Admin Dashboard</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">System Administration and Management</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+                <i class="fa-solid fa-user-shield" style="color: var(--primary); margin-right: 6px;"></i>
+                {{ session.get('user_name', 'Administrator') }}
+            </span>
+            <button class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> New User
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid mb-6">
+        <div class="card stat-card">
+            <div class="stat-icon" style="background-color: var(--primary-light); color: var(--primary);">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Total Students</span>
+                <span class="stat-value">{{ stats.total_students }}</span>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-icon" style="background-color: #dbeafe; color: #3b82f6;">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Total Teachers</span>
+                <span class="stat-value">{{ stats.total_teachers }}</span>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-icon" style="background-color: var(--success-bg); color: var(--success);">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Active Courses</span>
+                <span class="stat-value">{{ stats.total_courses }}</span>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-icon" style="background-color: var(--warning-bg); color: var(--warning);">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Pending Payments</span>
+                <span class="stat-value">{{ stats.pending_payments }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <!-- Left Column: Table Overview -->
+        <div class="card p-0" style="padding: 0; overflow: hidden;">
+            <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+                <h3 style="font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> System Overview
+                </h3>
+                <button class="btn" style="background: var(--bg-base); font-size: 0.875rem; padding: 4px 12px; border: 1px solid var(--border);">
+                    View Full Report
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><i class="fa-solid fa-id-card" style="color: var(--text-muted); margin-right: 8px;"></i>Total Enrollments</td>
+                            <td style="font-weight: 600;">{{ stats.total_enrollments }}</td>
+                            <td><span class="badge badge-success">Active</span></td>
+                            <td><button class="btn" style="font-size: 0.75rem; padding: 4px 8px; border: 1px solid var(--border);">View Details</button></td>
+                        </tr>
+                        <!-- Additional placeholder rows for demonstration of layout format -->
+                        <tr>
+                            <td><i class="fa-solid fa-building-columns" style="color: var(--text-muted); margin-right: 8px;"></i>Departments</td>
+                            <td style="font-weight: 600;">14</td>
+                            <td><span class="badge badge-primary">Stable</span></td>
+                            <td><button class="btn" style="font-size: 0.75rem; padding: 4px 8px; border: 1px solid var(--border);">Manage</button></td>
+                        </tr>
+                        <tr>
+                            <td><i class="fa-solid fa-server" style="color: var(--text-muted); margin-right: 8px;"></i>System Load</td>
+                            <td style="font-weight: 600;">24%</td>
+                            <td><span class="badge badge-success">Normal</span></td>
+                            <td><button class="btn" style="font-size: 0.75rem; padding: 4px 8px; border: 1px solid var(--border);">Logs</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Right Column: Quick Actions -->
+        <div>
+            <div class="card" style="margin-bottom: 16px;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-bolt" style="color: var(--warning);"></i> Quick Actions
+                </h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); justify-content: flex-start; padding: 12px; border-radius: 8px; width: 100%; text-align: left;">
+                        <i class="fa-solid fa-users" style="color: var(--primary); margin-right: 8px; width: 16px; text-align: center;"></i>
+                        <span style="font-weight: 500;">User Management</span>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-left: 28px;">Manage student and teacher accounts</div>
+                    </button>
+                    
+                    <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); justify-content: flex-start; padding: 12px; border-radius: 8px; width: 100%; text-align: left;">
+                        <i class="fa-solid fa-book" style="color: var(--success); margin-right: 8px; width: 16px; text-align: center;"></i>
+                        <span style="font-weight: 500;">Course Catalog</span>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-left: 28px;">Update course offerings and schedules</div>
+                    </button>
+                    
+                    <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); justify-content: flex-start; padding: 12px; border-radius: 8px; width: 100%; text-align: left;">
+                        <i class="fa-solid fa-coins" style="color: var(--warning); margin-right: 8px; width: 16px; text-align: center;"></i>
+                        <span style="font-weight: 500;">Financial Dashboard</span>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-left: 28px;">Monitor tuition collection and invoices</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Sections -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+        <!-- Top Students Section -->
+        <div class="card p-0" style="padding: 0; overflow: hidden;">
+            <div style="padding: 20px 24px; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-star" style="color: var(--success);"></i> Top Students
+                </h3>
+            </div>
+            <div id="top-students-container" style="max-height: 300px; overflow-y: auto;">
+                <div style="padding: 24px; text-align: center; color: var(--text-muted);">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Weak Students Section -->
+        <div class="card p-0" style="padding: 0; overflow: hidden;">
+            <div style="padding: 20px 24px; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Students at Risk
+                </h3>
+            </div>
+            <div id="weak-students-container" style="max-height: 300px; overflow-y: auto;">
+                <div style="padding: 24px; text-align: center; color: var(--text-muted);">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+        <!-- Revenue Section -->
+        <div class="card p-0" style="padding: 0; overflow: hidden;">
+            <div style="padding: 20px 24px; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-chart-bar" style="color: var(--primary);"></i> Revenue by Semester
+                </h3>
+            </div>
+            <div id="revenue-container" style="max-height: 300px; overflow-y: auto;">
+                <div style="padding: 24px; text-align: center; color: var(--text-muted);">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Overdue Payments Section -->
+        <div class="card p-0" style="padding: 0; overflow: hidden;">
+            <div style="padding: 20px 24px; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-exclamation-circle" style="color: var(--danger);"></i> Overdue Payments
+                </h3>
+            </div>
+            <div id="overdue-container" style="max-height: 300px; overflow-y: auto;">
+                <div style="padding: 24px; text-align: center; color: var(--text-muted);">Loading...</div>
+            </div>
+        </div>
+
+<script>
+// Utility function to format VND currency
+function formatVND(value) {
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(value);
+}
+
+// Load analytics data when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadTopStudents();
+    loadWeakStudents();
+    loadRevenueData();
+    loadOverduePayments();
+});
+
+function loadTopStudents() {
+    fetch('/api/admin/dashboard/top-students')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.data.length > 0) {
+                updateTopStudentsUI(data.data);
+            }
+        })
+        .catch(error => console.error('Error loading top students:', error));
+}
+
+function loadWeakStudents() {
+    fetch('/api/admin/dashboard/weak-students')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.data.length > 0) {
+                updateWeakStudentsUI(data.data);
+            }
+        })
+        .catch(error => console.error('Error loading weak students:', error));
+}
+
+function loadRevenueData() {
+    fetch('/api/admin/dashboard/revenue-by-semester')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.data.length > 0) {
+                updateRevenueUI(data.data);
+            }
+        })
+        .catch(error => console.error('Error loading revenue data:', error));
+}
+
+function loadOverduePayments() {
+    fetch('/api/admin/dashboard/overdue-payments')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.data.length > 0) {
+                updateOverduePaymentsUI(data.data);
+            }
+        })
+        .catch(error => console.error('Error loading overdue payments:', error));
+}
+
+function updateTopStudentsUI(students) {
+    const container = document.getElementById('top-students-container');
+    if (!container) return;
+    let html = '';
+    students.slice(0, 5).forEach(student => {
+        html += `<div style="padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <div style="font-weight: 600; font-size: 0.95rem;">#${student.xep_hang}. ${student.student_name}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${student.department_name}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-weight: 600; color: var(--success);">${student.gpa.toFixed(2)}</div>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function updateWeakStudentsUI(students) {
+    const container = document.getElementById('weak-students-container');
+    if (!container) return;
+    let html = '';
+    students.slice(0, 5).forEach(student => {
+        html += `<div style="padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <div style="font-weight: 600; font-size: 0.95rem;">${student.student_name}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${student.email}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-weight: 600; color: var(--danger);">${student.gpa ? student.gpa.toFixed(2) : 'N/A'}</div>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function updateRevenueUI(revenue) {
+    const container = document.getElementById('revenue-container');
+    if (!container) return;
+    let html = '';
+    revenue.forEach(sem => {
+        html += `<div style="padding: 12px; border-bottom: 1px solid var(--border);">
+            <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 6px;">${sem.semester_name}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Collected: ${formatVND(sem.da_thu)} / ${formatVND(sem.tong_can_thu)}
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function updateOverduePaymentsUI(payments) {
+    const container = document.getElementById('overdue-container');
+    if (!container) return;
+    let html = '';
+    payments.slice(0, 5).forEach(payment => {
+        html += `<div style="padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <div style="font-weight: 600; font-size: 0.95rem;">${payment.student_name}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${payment.so_ngay_qua_han} days overdue</div>
+            </div>
+            <div style="text-align: right;">
+                <span class="badge badge-danger" style="white-space: nowrap;">${formatVND(payment.so_tien_no)}</span>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html || '<div style="padding: 12px; color: var(--text-muted);">No overdue payments</div>';
+}
+</script>
+{% endblock %}

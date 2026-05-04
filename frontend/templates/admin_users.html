@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-6 flex-between">
+        <div>
+            <h2>User Management</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Manage all users in the system (Students, Teachers, Admins)</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddUserModal()">
+            <i class="fa-solid fa-plus"></i> Add New User
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="card" style="padding: 16px; text-align: center;">
+            <div style="font-size: 2rem; color: var(--primary); margin-bottom: 8px;"><i class="fa-solid fa-users"></i></div>
+            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 4px;">Total Users</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: var(--text-main);">{{ users | length }}</div>
+        </div>
+        <div class="card" style="padding: 16px; text-align: center;">
+            <div style="font-size: 2rem; color: var(--success); margin-bottom: 8px;"><i class="fa-solid fa-check-circle"></i></div>
+            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 4px;">Active Users</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: var(--text-main);">{{ users | selectattr('is_active', 'equalto', 1) | list | length }}</div>
+        </div>
+        <div class="card" style="padding: 16px; text-align: center;">
+            <div style="font-size: 2rem; color: var(--danger); margin-bottom: 8px;"><i class="fa-solid fa-ban"></i></div>
+            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 4px;">Inactive Users</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: var(--text-main);">{{ users | selectattr('is_active', 'equalto', 0) | list | length }}</div>
+        </div>
+    </div>
+
+    <div class="card p-0" style="padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+            <h3 style="font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-list" style="color: var(--primary);"></i> All Users
+            </h3>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main); padding: 6px 12px; font-size: 0.75rem;"><i class="fa-solid fa-filter"></i> Filter</button>
+                <button class="btn" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main); padding: 6px 12px; font-size: 0.75rem;"><i class="fa-solid fa-download"></i> Export</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if users %}
+                        {% for user in users %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ user.username }}</td>
+                            <td>
+                                <span class="badge {% if user.role == 'admin' %}badge-danger{% elif user.role == 'teacher' %}badge-primary{% else %}badge-success{% endif %}">
+                                    {{ user.role | capitalize }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 0.875rem; color: var(--text-muted);">{{ user.created_at or 'N/A' }}</td>
+                            <td style="text-align: right;">
+                                <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                                    <button class="btn" style="background: none; border: none; color: var(--primary); padding: 4px; cursor: pointer; font-size: 0.875rem;">
+                                        <i class="fa-solid fa-edit"></i> Edit
+                                    </button>
+                                    <button class="btn" style="background: none; border: none; color: var(--danger); padding: 4px; cursor: pointer; font-size: 0.875rem;">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <div style="font-size: 2rem; color: var(--border); margin-bottom: 12px;"><i class="fa-solid fa-folder-open"></i></div>
+                                No users found in the system.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="addUserModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+            <h3 style="margin: 0; font-size: 1.25rem;">Add New User</h3>
+            <button onclick="closeAddUserModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">×</button>
+        </div>
+
+        <form id="addUserForm" onsubmit="submitAddUserForm(event)">
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Username *</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Password *</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">User Type *</label>
+                <select name="role" class="form-control" onchange="updateFormByRole(this.value)" required>
+                    <option value="">Select user type</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Full Name *</label>
+                <input type="text" name="name" class="form-control" placeholder="Enter full name" required>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Email *</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter email address" required>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Phone</label>
+                <input type="tel" name="phone" class="form-control" placeholder="Enter phone number">
+            </div>
+
+            <div id="departmentField" style="margin-bottom: 16px; display: none;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Department *</label>
+                <select name="department_id" class="form-control">
+                    <option value="1">Select Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.department_id }}">{{ dept.department_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div id="enrollmentYearField" style="margin-bottom: 16px; display: none;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Enrollment Year (for Students)</label>
+                <input type="number" name="enrollment_year" class="form-control" placeholder="2024" min="2000" max="2100">
+            </div>
+
+            <div id="dateOfBirthField" style="margin-bottom: 16px; display: none;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Date of Birth (for Students)</label>
+                <input type="date" name="date_of_birth" class="form-control">
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <i class="fa-solid fa-plus"></i> Create User
+                </button>
+                <button type="button" onclick="closeAddUserModal()" class="btn" style="flex: 1; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main);">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openAddUserModal() {
+    document.getElementById('addUserModal').style.display = 'flex';
+}
+
+function closeAddUserModal() {
+    document.getElementById('addUserModal').style.display = 'none';
+    document.getElementById('addUserForm').reset();
+    document.getElementById('departmentField').style.display = 'none';
+    document.getElementById('enrollmentYearField').style.display = 'none';
+    document.getElementById('dateOfBirthField').style.display = 'none';
+}
+
+function updateFormByRole(role) {
+    const departmentField = document.getElementById('departmentField');
+    const enrollmentYearField = document.getElementById('enrollmentYearField');
+    const dateOfBirthField = document.getElementById('dateOfBirthField');
+    
+    if (role === 'student') {
+        departmentField.style.display = 'block';
+        enrollmentYearField.style.display = 'block';
+        dateOfBirthField.style.display = 'block';
+    } else if (role === 'teacher') {
+        departmentField.style.display = 'block';
+        enrollmentYearField.style.display = 'none';
+        dateOfBirthField.style.display = 'none';
+    } else {
+        departmentField.style.display = 'none';
+        enrollmentYearField.style.display = 'none';
+        dateOfBirthField.style.display = 'none';
+    }
+}
+
+async function submitAddUserForm(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(document.getElementById('addUserForm'));
+    const data = {
+        username: formData.get('username'),
+        password: formData.get('password'),
+        role: formData.get('role'),
+        name: formData.get('name'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        department_id: formData.get('department_id') ? parseInt(formData.get('department_id')) : null,
+        enrollment_year: formData.get('enrollment_year') ? parseInt(formData.get('enrollment_year')) : 2024,
+        date_of_birth: formData.get('date_of_birth') || null
+    };
+    
+    try {
+        const response = await fetch('/api/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.status === 'success') {
+            alert('User created successfully!');
+            closeAddUserModal();
+            location.reload();
+        } else {
+            alert(`Error: ${result.message}`);
+        }
+    } catch (error) {
+        alert(`Error: ${error.message}`);
+    }
+}
+
+// Close modal when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('addUserModal');
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeAddUserModal();
+        }
+    });
+});
+</script>
+
+<style>
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-family: inherit;
+        background-color: var(--bg-base);
+        color: var(--text-main);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+</style>
+{% endblock %}
