@@ -17,20 +17,6 @@ chmod +x setup_database.sh
 python backend/app.py
 ```
 
-Truy cập: http://localhost:5000
-
-📖 Chi tiết: [SETUP.md](backend/SETUP.md)
-
-# Tuân thủ những nguyên tắc sau
-- Toàn bộ code viết bằng tiếng Anh
-- Comment có thể dùng tiếng Việt
-- Quy tắc đặt tên:
-    - Biến: student_id
-    - Hàm: student_name()
-    - Lớp: Student
-    - Hằng số: MAX_STUDENT
-
-
 # Cấu trúc thư mục
 StudentInformationSystem/
 ├── frontend/             # Nhóm Frontend
