@@ -18,6 +18,7 @@ python backend/app.py
 ```
 
 # Cấu trúc thư mục
+```
 StudentInformationSystem/
 ├── frontend/             # Nhóm Frontend
 │   ├── static/           # CSS, ảnh, JavaScript
@@ -36,3 +37,4 @@ StudentInformationSystem/
 ├── setup_database.bat    # Windows setup script
 ├── setup_database.sh     # Linux/Mac setup script
 └── README.md             # Hướng dẫn chạy hệ thống
+```
